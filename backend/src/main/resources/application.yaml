@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: resolution-tracker
+  datasource:
+    # Local file database by default; set DATABASE_URL & co. to use PostgreSQL.
+    url: ${DATABASE_URL:jdbc:h2:file:./data/resolutions}
+    username: ${DATABASE_USERNAME:sa}
+    password: ${DATABASE_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  mvc:
+    problemdetails:
+      enabled: true
+server:
+  servlet:
+    session:
+      timeout: 30d
+      cookie:
+        max-age: 30d
+        same-site: lax
+---
+# Google sign-in is on everywhere except in the "demo" profile.
+spring:
+  config:
+    activate:
+      on-profile: "!demo"
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope: openid,profile,email
+---
+# Demo data never touches the real database.
+spring:
+  config:
+    activate:
+      on-profile: demo
+  datasource:
+    url: jdbc:h2:mem:demo
+    username: sa
+    password: ""
+server:
+  address: 127.0.0.1

@@ -1,0 +1,29 @@
+# The whole app on http://localhost:8080, with PostgreSQL.
+# Copy .env.example to .env and fill it in first.
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?see README.md}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?see README.md}
+      DATABASE_URL: jdbc:postgresql://db:5432/resolutions
+      DATABASE_USERNAME: resolutions
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?see README.md}
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: resolutions
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?see README.md}
+    volumes:
+      - data:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U resolutions
+      interval: 3s
+      retries: 20
+volumes:
+  data:
