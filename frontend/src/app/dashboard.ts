@@ -15,7 +15,9 @@ import { defaultYear, ResolutionDialog } from './resolution-dialog';
   template: `
     <div class="top">
       <h1>{{ selectedYear() }}</h1>
-      <button matButton="filled" (click)="add()">New resolution</button>
+      <button matButton="filled" [disabled]="!resolutions.hasValue()" (click)="add()">
+        New resolution
+      </button>
     </div>
     @if (years().length > 1) {
       <mat-button-toggle-group
