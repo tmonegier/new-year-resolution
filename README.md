@@ -38,7 +38,7 @@ environment variables. It creates its tables when it starts.
 
 Good to know:
 
-- Vercel stops the API after 5 minutes without traffic. The next visit waits a few seconds while it starts.
+- Vercel stops the API after 5 minutes without traffic. The next visit waits about 12 seconds while it starts.
 - A new domain must be added to the trusted domains in Neon Auth, otherwise sign-in is refused there.
 - Preview deployments have no database variables, so their API doesn't start.
 - To move the app, change `regions` in `vercel.json` and use a Neon project in the matching region.
