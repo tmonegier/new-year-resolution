@@ -21,7 +21,9 @@ type Page = 'opening' | 'open' | 'failed';
     <main>
       <router-outlet />
       @if (page() === 'opening') {
-        <p class="late muted" role="status">Waking up the server. This can take about 15 seconds.</p>
+        <p class="late muted" role="status">
+          Waking up the server. This can take about 15 seconds.
+        </p>
       } @else if (page() === 'failed') {
         <p class="error" role="alert">
           The server isn't responding.
