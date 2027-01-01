@@ -15,7 +15,7 @@ spring:
       enabled: true
 neon:
   auth:
-    # Public address, also in vercel.json and frontend/proxy.conf.json.
+    # Public address, not a secret.
     url: ${NEON_AUTH_BASE_URL:https://ep-long-bread-bgqpwqmn.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth}
 ---
 # Vercel, with the PG* variables named as in Neon's Vercel integration.

@@ -21,15 +21,12 @@ Accounts are not: they are the same ones as on the deployed app.
 
 ## How sign-in works
 
-The browser reaches Neon Auth through `/auth` on the app's own address, so its session cookie also works in
-browsers that block third-party cookies. The Angular app gets a token that lasts 15 minutes from it and sends it
+The API relays the sign-in calls under `/auth` to Neon Auth. The session cookie then belongs to the app's own
+address, so it also works in browsers that block third-party cookies. The Angular app gets a token that lasts 15 minutes from it and sends it
 to the API, which checks the signature and uses the user ID inside. Each account sees only its own resolutions.
 
-To use another Neon project, replace the Neon Auth address in these three files:
-
-- `vercel.json`
-- `frontend/proxy.conf.json`
-- `backend/src/main/resources/application.yaml` (or set `NEON_AUTH_BASE_URL`)
+To use another Neon project, set `NEON_AUTH_BASE_URL` to its Neon Auth address, or change the default in
+`backend/src/main/resources/application.yaml`.
 
 ## Deployment
 

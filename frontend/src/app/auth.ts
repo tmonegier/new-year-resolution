@@ -14,7 +14,7 @@ export interface User {
 }
 
 /**
- * Accounts are kept by Neon Auth, served under /auth on this site so that its session cookie is
+ * Accounts are kept by Neon Auth, relayed by our API under /auth so that its session cookie is
  * first-party. The cookie stays out of reach of this code. It buys 15-minute tokens for our API.
  */
 @Injectable({ providedIn: 'root' })

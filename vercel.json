@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["fra1"],
+  "regions": [
+    "fra1"
+  ],
   "services": {
     "web": {
       "root": "frontend/",
@@ -29,7 +31,9 @@
     },
     {
       "source": "/auth/(.*)",
-      "destination": "https://ep-long-bread-bgqpwqmn.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth/$1"
+      "destination": {
+        "service": "api"
+      }
     },
     {
       "source": "/(.*)",

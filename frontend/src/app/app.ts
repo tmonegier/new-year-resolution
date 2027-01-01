@@ -5,6 +5,8 @@ import { NavigationEnd, NavigationError, Router, RouterLink, RouterOutlet } from
 import { filter, map } from 'rxjs';
 import { Auth } from './auth';
 
+type Page = 'opening' | 'open' | 'failed';
+
 @Component({
   selector: 'app-root',
   imports: [MatButton, RouterLink, RouterOutlet],
@@ -18,7 +20,9 @@ import { Auth } from './auth';
     }
     <main>
       <router-outlet />
-      @if (failed()) {
+      @if (page() === 'opening') {
+        <p class="late muted" role="status">Waking up the server. This can take a few seconds.</p>
+      } @else if (page() === 'failed') {
         <p class="error" role="alert">
           The server isn't responding.
           <button matButton (click)="reload()">Try again</button>
@@ -54,13 +58,13 @@ export class App {
   protected readonly auth = inject(Auth);
   private readonly router = inject(Router);
 
-  /** True when a page couldn't open because the sign-in service didn't answer. */
-  protected readonly failed = toSignal(
+  /** The first page opens once the server has said who is signed in, and fails if it doesn't answer. */
+  protected readonly page = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd || event instanceof NavigationError),
-      map((event) => event instanceof NavigationError),
+      map((event): Page => (event instanceof NavigationError ? 'failed' : 'open')),
     ),
-    { initialValue: false },
+    { initialValue: 'opening' as Page },
   );
 
   protected reload(): void {
