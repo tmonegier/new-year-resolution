@@ -13,46 +13,12 @@ spring:
   mvc:
     problemdetails:
       enabled: true
-  # Sessions live in the database, so a restart doesn't sign anyone out. Flyway creates the tables.
-  session:
-    jdbc:
-      initialize-schema: never
-      cleanup-cron: "0 0 * * * *"
-server:
-  servlet:
-    session:
-      timeout: 30d
-      cookie:
-        max-age: 30d
-        same-site: lax
+neon:
+  auth:
+    # Public address, also in vercel.json and frontend/proxy.conf.json.
+    url: ${NEON_AUTH_BASE_URL:https://ep-long-bread-bgqpwqmn.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth}
 ---
-# Google sign-in is on everywhere except in the "demo" profile.
-spring:
-  config:
-    activate:
-      on-profile: "!demo"
-  security:
-    oauth2:
-      client:
-        registration:
-          google:
-            client-id: ${GOOGLE_CLIENT_ID}
-            client-secret: ${GOOGLE_CLIENT_SECRET}
-            scope: openid,profile,email
----
-# Demo data never touches the real database.
-spring:
-  config:
-    activate:
-      on-profile: demo
-  datasource:
-    url: jdbc:h2:mem:demo
-    username: sa
-    password: ""
-server:
-  address: 127.0.0.1
----
-# Vercel, with the PG* variables that its Neon integration sets.
+# Vercel, with the PG* variables named as in Neon's Vercel integration.
 spring:
   config:
     activate:
@@ -70,9 +36,3 @@ spring:
       keepalive-time: 0
 server:
   port: ${PORT:80}
-  # Vercel ends HTTPS and overwrites the X-Forwarded-* headers.
-  forward-headers-strategy: framework
-  servlet:
-    session:
-      cookie:
-        secure: true

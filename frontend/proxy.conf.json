@@ -1,5 +1,7 @@
 {
   "/api": { "target": "http://localhost:8080" },
-  "/oauth2": { "target": "http://localhost:8080" },
-  "/login/oauth2": { "target": "http://localhost:8080" }
+  "/auth": {
+    "target": "https://ep-long-bread-bgqpwqmn.neonauth.c-9.eu-central-1.aws.neon.tech/neondb",
+    "changeOrigin": true
+  }
 }

@@ -4,68 +4,47 @@ Track resolutions you can count: kilometres run, books read, kilos lost. Each on
 the year (OK, Good, Great), and a graph shows your progress against the steady pace that reaches each of them.
 
 - `frontend/`: Angular 22, Angular Material, Chart.js
-- `backend/`: Spring Boot 4.2, Java 25, Spring Security (Google sign-in), Flyway, H2 or PostgreSQL
+- `backend/`: Spring Boot 4.2, Java 25, Spring Security, Flyway, H2 or PostgreSQL
+- Accounts: [Neon Auth](https://neon.com/docs/auth/overview), with an email address and a password
 
-## Try it without Google
+## Run it on your computer
 
 You need Java 25 and Node 24 (or 22.22.3 and later). In two terminals:
 
 ```sh
-cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+cd backend && ./mvnw spring-boot:run
 cd frontend && npm install && npm start
 ```
 
-Open http://localhost:4200. Demo data is kept in memory and disappears when the backend stops. The demo
-sign-in exists only in this profile, which only accepts connections from your own computer.
+Open http://localhost:4200 and create an account. Resolutions are stored on your computer, in `backend/data/`.
+Accounts are not: they are the same ones as on the deployed app.
 
-## Set up Google sign-in
+## How sign-in works
 
-1. In the [Google Cloud console](https://console.cloud.google.com/auth/clients), create a project if you
-   have none, and fill in the consent screen when asked. While the app is in testing, add your own Google
-   address under Audience > Test users.
-2. Create a client of type **Web application** with these authorized redirect URIs:
-   - `http://localhost:4200/login/oauth2/code/google` (development)
-   - `http://localhost:8080/login/oauth2/code/google` (Docker)
-3. Start the backend with the client's ID and secret, and the frontend as above:
+The browser reaches Neon Auth through `/auth` on the app's own address, so its session cookie also works in
+browsers that block third-party cookies. The Angular app gets a token that lasts 15 minutes from it and sends it
+to the API, which checks the signature and uses the user ID inside. Each account sees only its own resolutions.
 
-```sh
-export GOOGLE_CLIENT_ID=...
-export GOOGLE_CLIENT_SECRET=...
-cd backend && ./mvnw spring-boot:run
-```
+To use another Neon project, replace the Neon Auth address in these three files:
 
-Data is stored in `backend/data/`. Any Google account that your consent screen allows can sign in, and each
-account sees only its own resolutions.
+- `vercel.json`
+- `frontend/proxy.conf.json`
+- `backend/src/main/resources/application.yaml` (or set `NEON_AUTH_BASE_URL`)
 
-## Run everything with Docker
+## Deployment
 
-```sh
-cp .env.example .env   # fill in the three values
-docker compose up --build
-```
+Each push to `main` deploys to Vercel. `vercel.json` puts the Angular app (static files) and the API (a container)
+on one domain. Vercel's container runtime and Services are in beta.
 
-The app is on http://localhost:8080, with PostgreSQL. To host it behind an HTTPS proxy, set
-`SERVER_FORWARD_HEADERS_STRATEGY=framework` on the `app` service and add
-`https://<your domain>/login/oauth2/code/google` to the redirect URIs.
-
-## Deploy to Vercel with Neon
-
-`vercel.json` deploys the Angular app as static files and the API as a container, both on one domain. Vercel's
-container runtime and Services are in beta.
-
-1. In Vercel, [import this repository](https://vercel.com/new). Keep the root directory as it is.
-   The first deployment can't work before steps 2 and 3, so it is fine if its API fails.
-2. Add [Neon](https://vercel.com/marketplace/neon) from the Marketplace, in the Frankfurt region, and connect it to the
-   project without a custom prefix. It sets the `PG*` variables that the API reads. Neon Auth isn't needed.
-3. In the project's environment variables, add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-4. In the Google client, add the redirect URI `https://<your project>.vercel.app/login/oauth2/code/google`.
-5. Redeploy. The API creates its tables when it starts.
+The API needs `PGHOST_UNPOOLED`, `PGDATABASE`, `PGUSER` and `PGPASSWORD` in the Vercel project's production
+environment variables. It creates its tables when it starts.
 
 Good to know:
 
 - Vercel stops the API after 5 minutes without traffic. The next visit waits a few seconds while it starts.
-- Google sign-in works only on addresses listed in the Google client, so not on preview deployments.
-- To move closer to you, change `regions` in `vercel.json` and pick the matching Neon region.
+- A new domain must be added to the trusted domains in Neon Auth, otherwise sign-in is refused there.
+- Preview deployments have no database variables, so their API doesn't start.
+- To move the app, change `regions` in `vercel.json` and use a Neon project in the matching region.
 - Don't set `PORT` or `SPRING_PROFILES_ACTIVE` in Vercel: the image already has the right values.
 
 ## Tests

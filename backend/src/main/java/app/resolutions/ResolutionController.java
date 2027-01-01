@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** {@code principal.getName()} is the Google subject identifier of the signed-in user. */
+/** {@code principal.getName()} is the Neon Auth user id of the signed-in user. */
 @RestController
 @RequestMapping("/api/resolutions")
 class ResolutionController {

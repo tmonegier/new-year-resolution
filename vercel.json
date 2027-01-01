@@ -7,7 +7,12 @@
       "framework": "angular",
       "buildCommand": "npm run build",
       "outputDirectory": "dist",
-      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+      "rewrites": [
+        {
+          "source": "/(.*)",
+          "destination": "/index.html"
+        }
+      ]
     },
     "api": {
       "root": "backend/",
@@ -16,9 +21,21 @@
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": { "service": "api" } },
-    { "source": "/oauth2/(.*)", "destination": { "service": "api" } },
-    { "source": "/login/oauth2/(.*)", "destination": { "service": "api" } },
-    { "source": "/(.*)", "destination": { "service": "web" } }
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/auth/(.*)",
+      "destination": "https://ep-long-bread-bgqpwqmn.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth/$1"
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
   ]
 }

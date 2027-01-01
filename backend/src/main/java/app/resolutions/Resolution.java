@@ -23,7 +23,7 @@ public class Resolution {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** The Google account's stable subject identifier. */
+    /** The Neon Auth user id. */
     @Column(name = "owner_id", updatable = false)
     private String ownerId;
 

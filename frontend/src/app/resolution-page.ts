@@ -130,6 +130,8 @@ import { ResolutionDialog } from './resolution-dialog';
           </table>
         </div>
       }
+    } @else {
+      <p class="late muted" role="status">Waking up the server. This can take a few seconds.</p>
     }
   `,
   styles: `

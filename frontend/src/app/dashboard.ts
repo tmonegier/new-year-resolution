@@ -52,6 +52,8 @@ import { defaultYear, ResolutionDialog } from './resolution-dialog';
           </li>
         }
       </ul>
+    } @else {
+      <p class="late muted" role="status">Waking up the server. This can take a few seconds.</p>
     }
   `,
   styles: `
