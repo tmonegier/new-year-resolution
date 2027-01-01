@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, NavigationError, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { Auth } from './auth';
 
 @Component({
@@ -17,7 +19,20 @@ import { Auth } from './auth';
         <button matButton (click)="signOut()">Sign out</button>
       </header>
     }
-    <main><router-outlet /></main>
+    <main>
+      <router-outlet />
+      @switch (start()) {
+        @case ('waiting') {
+          <p class="late muted" role="status">Waking up the server. This can take a few seconds.</p>
+        }
+        @case ('failed') {
+          <p class="error" role="alert">
+            The server isn't responding.
+            <button matButton (click)="reload()">Try again</button>
+          </p>
+        }
+      }
+    </main>
   `,
   styles: `
     header,
@@ -51,6 +66,21 @@ import { Auth } from './auth';
 export class App {
   protected readonly auth = inject(Auth);
   private readonly router = inject(Router);
+
+  /** The first page waits for the server, which may have been stopped while nobody used it. */
+  protected readonly start = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd || event instanceof NavigationError),
+      map((event): 'waiting' | 'done' | 'failed' =>
+        event instanceof NavigationEnd ? 'done' : 'failed',
+      ),
+    ),
+    { initialValue: 'waiting' as const },
+  );
+
+  protected reload(): void {
+    location.reload();
+  }
 
   protected async signOut(): Promise<void> {
     await this.auth.signOut();

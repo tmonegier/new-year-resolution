@@ -13,6 +13,11 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  # Sessions live in the database, so a restart doesn't sign anyone out. Flyway creates the tables.
+  session:
+    jdbc:
+      initialize-schema: never
+      cleanup-cron: "0 0 * * * *"
 server:
   servlet:
     session:
@@ -46,3 +51,28 @@ spring:
     password: ""
 server:
   address: 127.0.0.1
+---
+# Vercel, with the PG* variables that its Neon integration sets.
+spring:
+  config:
+    activate:
+      on-profile: vercel
+  datasource:
+    # The direct address, because Hikari already pools and Flyway's locks don't work through Neon's pooler.
+    url: jdbc:postgresql://${PGHOST_UNPOOLED}/${PGDATABASE}?sslmode=require
+    username: ${PGUSER}
+    password: ${PGPASSWORD}
+    hikari:
+      # Few connections per instance, and none kept while idle, so that Neon can suspend.
+      maximum-pool-size: 5
+      minimum-idle: 0
+      idle-timeout: 60000 # milliseconds
+      keepalive-time: 0
+server:
+  port: ${PORT:80}
+  # Vercel ends HTTPS and overwrites the X-Forwarded-* headers.
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        secure: true

@@ -23,6 +23,8 @@ import { firstValueFrom } from 'rxjs';
       }
     } @else if (config.error()) {
       <p class="error" role="alert">The server isn't responding. Reload the page in a moment.</p>
+    } @else {
+      <p class="late muted" role="status">Waking up the server. This can take a few seconds.</p>
     }
   `,
   styles: `

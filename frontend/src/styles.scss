@@ -36,6 +36,17 @@ a {
   color: var(--mat-sys-on-surface-variant);
 }
 
+.late {
+  // Only shows when the wait is long enough to need explaining.
+  animation: appear 0s 1s both;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
 .error {
   color: var(--mat-sys-error);
 }
